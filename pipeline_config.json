@@ -1,0 +1,38 @@
+{
+  "lakehouse_name": "FAERS_Lakehouse",
+  "workspace_id": "<workspace_id>",
+  "base_url": "https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html",
+  "quarterly_years": [
+    "2024",
+    "2023"
+  ],
+  "quarterly_periods": [
+    "Q1",
+    "Q2",
+    "Q3",
+    "Q4"
+  ],
+  "tables": [
+    "DEMO",
+    "DRUG",
+    "INDI",
+    "OUTC",
+    "REAC",
+    "RPSR",
+    "THER"
+  ],
+  "file_format": {
+    "type": "ASCII",
+    "delimiter": "$",
+    "encoding": "utf-8",
+    "header": true
+  },
+  "retry_config": {
+    "max_retries": 3,
+    "retry_delay_seconds": 5
+  },
+  "logging": {
+    "level": "INFO",
+    "log_path": "/Files/FAERS/logs"
+  }
+}

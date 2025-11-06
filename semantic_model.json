@@ -1,0 +1,157 @@
+{
+  "name": "FAERS_Semantic_Model",
+  "description": "Semantic model for FDA Adverse Event Reporting System analytics",
+  "version": "1.0.0",
+  "tables": [
+    {
+      "name": "Fact_AdverseEvent",
+      "type": "fact",
+      "source": "gold.fact_adverse_event",
+      "description": "Central fact table containing adverse event cases",
+      "measures": [
+        {
+          "name": "Total Cases",
+          "expression": "COUNT([adverse_event_key])",
+          "format": "#,0"
+        },
+        {
+          "name": "Serious Cases",
+          "expression": "COUNTROWS(FILTER(Fact_AdverseEvent, [is_serious] = TRUE()))",
+          "format": "#,0"
+        },
+        {
+          "name": "Fatal Cases",
+          "expression": "COUNTROWS(FILTER(Fact_AdverseEvent, [is_fatal] = TRUE()))",
+          "format": "#,0"
+        },
+        {
+          "name": "Serious Case Rate",
+          "expression": "[Serious Cases] / [Total Cases]",
+          "format": "0.0%"
+        },
+        {
+          "name": "Fatal Case Rate",
+          "expression": "[Fatal Cases] / [Total Cases]",
+          "format": "0.0%"
+        },
+        {
+          "name": "Average Reactions per Case",
+          "expression": "AVERAGE([reaction_count])",
+          "format": "#,0.0"
+        },
+        {
+          "name": "Average Severity Score",
+          "expression": "AVERAGE([severity_score])",
+          "format": "#,0.0"
+        }
+      ]
+    },
+    {
+      "name": "Dim_Date",
+      "type": "dimension",
+      "source": "gold.dim_date",
+      "description": "Date dimension with calendar and fiscal hierarchies",
+      "hierarchies": [
+        {
+          "name": "Calendar",
+          "levels": ["year", "quarter", "month", "date"]
+        },
+        {
+          "name": "Fiscal",
+          "levels": ["fiscal_year", "fiscal_quarter", "month", "date"]
+        }
+      ]
+    },
+    {
+      "name": "Dim_Patient",
+      "type": "dimension",
+      "source": "gold.dim_patient",
+      "description": "Patient demographics and characteristics",
+      "hierarchies": [
+        {
+          "name": "Age Hierarchy",
+          "levels": ["age_group", "age_in_years"]
+        }
+      ]
+    },
+    {
+      "name": "Dim_Drug",
+      "type": "dimension",
+      "source": "gold.dim_drug",
+      "description": "Drug information including name and active ingredients",
+      "hierarchies": [
+        {
+          "name": "Drug Hierarchy",
+          "levels": ["drug_category", "drug_name"]
+        }
+      ]
+    },
+    {
+      "name": "Dim_Geography",
+      "type": "dimension",
+      "source": "gold.dim_geography",
+      "description": "Geographic information for reporting countries",
+      "hierarchies": [
+        {
+          "name": "Geography Hierarchy",
+          "levels": ["region", "country_name"]
+        }
+      ]
+    },
+    {
+      "name": "Dim_Outcome",
+      "type": "dimension",
+      "source": "gold.dim_outcome",
+      "description": "Patient outcomes and severity classifications"
+    },
+    {
+      "name": "Dim_Reaction",
+      "type": "dimension",
+      "source": "gold.dim_reaction",
+      "description": "Adverse reaction terms (MedDRA coded)"
+    }
+  ],
+  "relationships": [
+    {
+      "name": "Fact_to_Date",
+      "fromTable": "Fact_AdverseEvent",
+      "fromColumn": "fda_date_key",
+      "toTable": "Dim_Date",
+      "toColumn": "date_key",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "Fact_to_Patient",
+      "fromTable": "Fact_AdverseEvent",
+      "fromColumn": "patient_key",
+      "toTable": "Dim_Patient",
+      "toColumn": "patient_key",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "Fact_to_Drug",
+      "fromTable": "Fact_AdverseEvent",
+      "fromColumn": "drug_key",
+      "toTable": "Dim_Drug",
+      "toColumn": "drug_key",
+      "cardinality": "many-to-one"
+    },
+    {
+      "name": "Fact_to_Geography",
+      "fromTable": "Fact_AdverseEvent",
+      "fromColumn": "geography_key",
+      "toTable": "Dim_Geography",
+      "toColumn": "geography_key",
+      "cardinality": "many-to-one"
+    }
+  ],
+  "row_level_security": {
+    "enabled": false,
+    "roles": []
+  },
+  "data_refresh": {
+    "type": "scheduled",
+    "frequency": "quarterly",
+    "time": "02:00:00"
+  }
+}
